@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">uDroid</string>
+    <string name="app_tagline">لایه اجرای فضای کاربری Ubuntu Touch روی اندروید</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">میز کار</string>
+    <string name="nav_images">تصاویر</string>
+    <string name="nav_console">ترمینال</string>
+    <string name="nav_arch">معماری</string>
+
+    <!-- Home -->
+    <string name="hero_badge">معماری User-Space • بدون نیاز به Root</string>
+    <string name="hero_title">Ubuntu Touch روی اندروید</string>
+    <string name="hero_subtitle">با الهام از iDroid و PocketNT — لایه سازگاری فراخوانی سیستم و نشست Lomiri</string>
+    <string name="action_setup_wizard">راه‌اندازی محیط جدید</string>
+    <string name="action_open_console">ورود به ترمینال</string>
+    <string name="section_hardware_readiness">آمادگی واقعی سخت‌افزار</string>
+    <string name="section_environments">محیط‌های پیکربندی‌شده</string>
+    <string name="section_phantom_process">محدودیت پردازش‌های فرزند اندروید</string>
+    <string name="empty_environments_title">هنوز محیطی ساخته نشده</string>
+    <string name="empty_environments_body">با جادوگر نصب، دستگاه را بررسی کرده و کانال یا فایل Rootfs اوبونتو تاچ را اضافه کنید.</string>
+    <string name="btn_open_dev_options">باز کردن گزینه‌های توسعه‌دهنده</string>
+    <string name="btn_copy_adb">کپی دستور ADB</string>
+    <string name="btn_refresh_scan">اسکن مجدد سخت‌افزار</string>
+    <string name="toast_adb_copied">دستور ADB در حافظه کپی شد</string>
+    <string name="status_ready">آماده</string>
+    <string name="status_needs_rootfs">نیازمند Rootfs</string>
+    <string name="status_partial">پشتیبانی جزئی</string>
+    <string name="status_unsupported">ناسازگار</string>
+    <string name="btn_delete">حذف</string>
+    <string name="btn_inspect">جزئیات و راه‌اندازی</string>
+    <string name="btn_theme_toggle">تغییر پوسته روشن/تیره</string>
+
+    <!-- Hardware Labels -->
+    <string name="hw_abi">معماری پردازنده (ABI)</string>
+    <string name="hw_cores">تعداد هسته‌ها</string>
+    <string name="hw_kernel">نسخه هسته لینوکس</string>
+    <string name="hw_android">نسخه اندروید</string>
+    <string name="hw_ram">حافظه رم آزاد / کل</string>
+    <string name="hw_storage">فضای ذخیره‌سازی آزاد</string>
+    <string name="hw_gles">نسخه OpenGL ES</string>
+    <string name="hw_vulkan">شتاب‌دهنده سخت‌افزاری Vulkan</string>
+    <string name="hw_device">مدل و تراشه دستگاه</string>
+    <string name="hw_network">وضعیت شبکه</string>
+
+    <!-- Wizard -->
+    <string name="wizard_title">جادوگر نصب Ubuntu Touch</string>
+    <string name="wizard_step_1">۱. بررسی سخت‌افزار</string>
+    <string name="wizard_step_2">۲. محدودیت پردازش</string>
+    <string name="wizard_step_3">۳. انتخاب Rootfs</string>
+    <string name="wizard_step_4">۴. پیکربندی پل اجرا</string>
+    <string name="btn_next">مرحله بعد</string>
+    <string name="btn_prev">مرحله قبل</string>
+    <string name="btn_finish_create">ایجاد و ذخیره محیط</string>
+    <string name="field_profile_name">نام محیط</string>
+    <string name="field_ram_limit">سقف حافظه اختصاصی (مگابایت)</string>
+    <string name="field_renderer">موتور رندر گرافیکی</string>
+    <string name="field_bridge_mode">حالت لایه سازگاری</string>
+    <string name="field_resolution">ابعاد صفحه Lomiri</string>
+
+    <!-- Images -->
+    <string name="images_title">مدیریت تصاویر و کانال‌های UBports</string>
+    <string name="images_subtitle">دریافت مستقیم لیست کانال‌ها از system-image.ubports.com یا وارد کردن فایل محلی</string>
+    <string name="btn_fetch_channels">به‌روزرسانی از سرور UBports</string>
+    <string name="btn_import_local">انتخاب فایل محلی (tar.xz / tar.gz / img)</string>
+    <string name="images_imported_title">تصاویر محلی واردشده</string>
+    <string name="images_channels_title">کانال‌های رسمی UBports</string>
+    <string name="images_empty_local">هنوز فایل Rootfs محلی وارد نشده است.</string>
+    <string name="images_offline_hint">برای دریافت فهرست زنده کانال‌ها، اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.</string>
+
+    <!-- Console -->
+    <string name="console_title">ترمینال و عیب‌یاب فضای کاربری</string>
+    <string name="console_hint">دستور را وارد کنید (مثلاً udroid check)</string>
+    <string name="console_run">اجرا</string>
+    <string name="console_clear">پاک کردن</string>
+
+    <!-- Architecture -->
+    <string name="arch_title">مقایسه معماری: iDroid، PocketNT و uDroid</string>
+    <string name="arch_subtitle">تحلیل فنی اجرای سیستم‌عامل دوم در فضای کاربری اندروید بدون نیاز به روت</string>
+
+    <!-- Detail -->
+    <string name="detail_title">جزئیات محیط Ubuntu Touch</string>
+    <string name="detail_runtime_notice">این نسخه، لایه تشخیص واقعی، مدیریت کانال/Rootfs، ذخیره پیکربندی و ترمینال فضای کاربری دستگاه را ارائه می‌دهد. بوت کامل نشست گرافیکی Lomiri نیازمند بسته باینری بومی (proot/utbridge + rootfs) متناسب با معماری دستگاه است.</string>
+    <string name="detail_boot_preflight">اجرای بررسی پیش از بوت</string>
+    <string name="detail_launch_console">باز کردن ترمینال این محیط</string>
+    <string name="detail_logs_title">گزارش‌های واقعی بررسی و راه‌اندازی</string>
+    <string name="detail_no_logs">هنوز گزارشی برای این محیط ثبت نشده است.</string>
+    <string name="detail_back">بازگشت</string>
+    <string name="detail_export_manifest">کپی دستور آماده‌سازی</string>
+</resources>

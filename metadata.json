@@ -1,0 +1,6 @@
+{
+  "name": "uDroid",
+  "description": "مدیریت، بررسی سخت‌افزار و آماده‌سازی اجرای Ubuntu Touch در فضای کاربری اندروید با الهام از معماری iDroid و PocketNT",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
