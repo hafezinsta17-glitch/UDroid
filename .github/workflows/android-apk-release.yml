@@ -19,7 +19,10 @@ concurrency:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+
+    env:
+      GRADLE_USER_HOME: ${{ github.workspace }}/.gradle-cache
 
     steps:
       - name: Checkout repository
@@ -31,26 +34,57 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Set up Gradle
+      - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+          validate-wrappers: false
+          cache-disabled: true
 
-      - name: Prepare environment and Gradle wrapper
+      - name: Set up Android SDK (API 37 & Build-Tools 37.0.0)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          # Locate sdkmanager or install latest command-line tools
+          SDKMANAGER=""
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          else
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip \
+              "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -f /tmp/cmdline-tools.zip
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "build-tools;37.0.0" || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-37.0" || \
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-37" || true
+
+          echo "Installed platforms:"
+          ls -la "$SDK_ROOT/platforms" || true
+          echo "Installed build-tools:"
+          ls -la "$SDK_ROOT/build-tools" || true
+
+      - name: Prepare .env and debug keystore
         run: |
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
-          chmod +x gradlew || true
-
-      - name: Prepare debug keystore
-        run: |
+          rm -f local.properties
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
               tr -d '\n\r ' < debug.keystore.base64 | base64 -d > debug.keystore
             else
-              keytool -genkeypair -v \
+              keytool -genkeypair -noprompt \
                 -keystore debug.keystore \
                 -storepass android \
                 -alias androiddebugkey \
@@ -70,11 +104,10 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "decoding release keystore..."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
             echo "has_release=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Release keystore secrets not configured; falling back to signed debug APK."
+            echo "Release keystore secrets not configured; building debug-signed APK."
             echo "has_release=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -94,25 +127,50 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+        run: |
+          gradle :app:assembleRelease \
+            --no-daemon \
+            --no-configuration-cache \
+            -Pandroid.builder.sdkDownload=true \
+            --stacktrace
 
       - name: Build Debug APK
         if: steps.signing.outputs.has_release != 'true'
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            -Pandroid.builder.sdkDownload=true \
+            --stacktrace
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          echo "=== Files ==="
+          ls -la
+          echo "=== Java ==="
+          java -version
+          echo "=== Gradle ==="
+          gradle --version || true
+          echo "=== SDK ==="
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" || true
+          ls -la "$ANDROID_HOME/build-tools" || true
 
       - name: Collect APK for release
         id: apk
         run: |
           mkdir -p dist
           if [ "${{ steps.signing.outputs.has_release }}" = "true" ]; then
-            SRC="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+            SRC="$(find app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -n 1)"
             TYPE="release"
           else
-            SRC="$(find app/build/outputs/apk/debug -name '*.apk' | head -n 1)"
+            SRC="$(find app/build/outputs/apk/debug -name '*.apk' ! -name '*unsigned*' | head -n 1)"
             TYPE="debug"
           fi
           if [ -z "$SRC" ]; then
-            echo "ERROR: No APK found." >&2
+            echo "ERROR: No APK found under app/build/outputs/apk/" >&2
+            find app/build/outputs -maxdepth 4 2>/dev/null || true
             exit 1
           fi
           OUT="dist/uDroid-${{ steps.meta.outputs.tag }}-${TYPE}.apk"
